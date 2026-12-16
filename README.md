@@ -19,8 +19,8 @@
 </p>
 
 <p align="center">
-  <a href="https://omarhosny-sable.vercel.app">Portfolio</a> ·
-  <a href="https://www.linkedin.com/in/omar-hosny-1762a7357">LinkedIn</a> ·
-  <a href="mailto:oomat25063@gmail.com">Email</a> ·
-  <a href="https://github.com/Omarhosssny?tab=repositories">Repositories</a>
+  <a href="https://omarhosny-sable.vercel.app"><img src="https://img.shields.io/badge/PORTFOLIO-%E2%86%97-161616?style=for-the-badge&labelColor=C8102E" alt="Portfolio" /></a>&nbsp;&nbsp;
+  <a href="https://www.linkedin.com/in/omar-hosny-1762a7357"><img src="https://img.shields.io/badge/LINKEDIN-%E2%86%97-161616?style=for-the-badge&labelColor=C8102E" alt="LinkedIn" /></a>&nbsp;&nbsp;
+  <a href="mailto:oomat25063@gmail.com"><img src="https://img.shields.io/badge/EMAIL-%E2%86%97-161616?style=for-the-badge&labelColor=C8102E" alt="Email" /></a>&nbsp;&nbsp;
+  <a href="https://github.com/Omarhosssny?tab=repositories"><img src="https://img.shields.io/badge/REPOSITORIES-%E2%86%97-161616?style=for-the-badge&labelColor=C8102E" alt="Repositories" /></a>
 </p>
