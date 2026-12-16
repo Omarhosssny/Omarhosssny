@@ -21,8 +21,12 @@ def fetch(url, path, binary=False):
     import urllib.request
     req = urllib.request.Request(url, headers={'User-Agent': 'profile-cards'})
     data = urllib.request.urlopen(req, timeout=30).read()
-    with open(path, 'wb' if binary else 'w', encoding=None if binary else 'utf-8') as f:
-        f.write(data)
+    if binary:
+        with open(path, 'wb') as f:
+            f.write(data)
+    else:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(data.decode('utf-8'))
     return path
 
 fetch('https://api.github.com/users/%s' % LOGIN, os.path.join(CACHE, 'user.json'))
@@ -355,7 +359,10 @@ def build_about():
 
 # ================================================================ STACK
 # only technologies with a real file behind them in the public repos (see PLAN.md)
-ICONS = json.load(open(os.path.join(BASE, 'icons.json')))
+_icons_path = os.path.join(HERE, 'icons.json')
+if not os.path.exists(_icons_path):
+    _icons_path = os.path.join(BASE, 'icons.json')
+ICONS = json.load(open(_icons_path))
 STACK = ['JavaScript', 'TypeScript', 'React', 'Node.js', 'Express',
          'MongoDB', 'PostgreSQL', 'Tailwind CSS', 'Python', 'PHP']
 
