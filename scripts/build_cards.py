@@ -32,24 +32,44 @@ def fetch(url, path, binary=False):
 fetch('https://api.github.com/users/%s' % LOGIN, os.path.join(CACHE, 'user.json'))
 fetch('https://api.github.com/users/%s/repos?per_page=100&sort=updated' % LOGIN,
       os.path.join(CACHE, 'repos.json'))
-fetch('https://github-contributions-api.jogruber.de/v4/%s?y=last' % LOGIN,
-      os.path.join(CACHE, 'contrib.json'))
-
 user = json.load(open(os.path.join(CACHE, 'user.json')))
 repos = json.load(open(os.path.join(CACHE, 'repos.json')))
-contrib = json.load(open(os.path.join(CACHE, 'contrib.json')))['contributions']
+
+
+def read_contributions(login):
+    """Scrape GitHub's own contribution graph: authoritative, no third party."""
+    import re
+    path = os.path.join(CACHE, 'contributions.html')
+    fetch('https://github.com/users/%s/contributions' % login, path)
+    h = open(path, encoding='utf-8', errors='ignore').read()
+    m = re.search(r'id="js-contribution-activity-description"[^>]*>\s*([\d,]+)\s*contributions', h, re.S)
+    total = int(m.group(1).replace(',', '')) if m else 0
+    dates = re.findall(r'<td[^>]*data-date="(\d{4}-\d{2}-\d{2})"', h)
+    tips = re.findall(r'<tool-tip[^>]*>\s*([^<]*?)\s*</tool-tip>', h)
+    counts = []
+    for t in tips:
+        if t.lower().startswith('no contribution'):
+            counts.append(0)
+        else:
+            mm = re.match(r'([\d,]+)', t)
+            counts.append(int(mm.group(1).replace(',', '')) if mm else 0)
+    if len(dates) != len(counts):
+        raise SystemExit('contribution graph parse mismatch: %d dates / %d counts' % (len(dates), len(counts)))
+    return total, list(zip(dates, counts))
+
+
+TOTAL_YEAR, contrib = read_contributions(LOGIN)
 
 # ---------------------------------------------------------------- real facts
-TOTAL_YEAR = 275
 PUBLIC_REPOS = user['public_repos']
 AVATAR_ID = user['id']
 PORTFOLIO = 'omarhosny-sable.vercel.app'
 
-byd = {c['date']: c['count'] for c in contrib}
+byd = dict(contrib)
 today = datetime.date(2026, 12, 16)
 LAST90 = sum(v for k, v in byd.items() if k >= (today - datetime.timedelta(days=89)).isoformat())
-ACTIVE_DAYS = sum(1 for c in contrib if c['count'] > 0)
-BEST_DAY = max(c['count'] for c in contrib)
+ACTIVE_DAYS = sum(1 for d, n in contrib if n > 0)
+BEST_DAY = max(n for d, n in contrib)
 
 weeks = []
 end = today + datetime.timedelta(days=(6 - today.weekday()))
